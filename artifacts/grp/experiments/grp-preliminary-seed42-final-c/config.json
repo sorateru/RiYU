@@ -1,0 +1,58 @@
+{
+  "dataset": "artifacts/grp/preliminary-dataset.parquet",
+  "evaluation": {
+    "calibration_bins": 10,
+    "point_difference_bins": [
+      -30000,
+      -10000,
+      -3000,
+      3000,
+      10000,
+      30000
+    ],
+    "rewards": [
+      90.0,
+      45.0,
+      0.0,
+      -135.0
+    ]
+  },
+  "experiment_id": "grp-preliminary-seed42-final-c",
+  "features": {
+    "current_rank": true,
+    "dealer": true,
+    "honba": true,
+    "riichi_sticks": true,
+    "round_number": true,
+    "score_differences": false,
+    "scores": true
+  },
+  "model": {
+    "activation": "relu",
+    "dropout": 0.0,
+    "hidden_dims": [
+      64,
+      64
+    ],
+    "output_structure": "self_rank"
+  },
+  "normalization": {
+    "fixed_value": 100000.0,
+    "method": "fixed_divisor"
+  },
+  "output_root": "artifacts/grp/experiments",
+  "training": {
+    "batch_size": 256,
+    "checkpoint_every": 1,
+    "device": "cpu",
+    "early_stopping": true,
+    "early_stopping_min_delta": 0.0001,
+    "early_stopping_patience": 8,
+    "epochs": 50,
+    "learning_rate": 0.001,
+    "loss": "cross_entropy",
+    "max_matches_per_split": null,
+    "num_workers": 0,
+    "seed": 42
+  }
+}

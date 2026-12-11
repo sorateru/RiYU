@@ -1,0 +1,43 @@
+{
+  "experiment_id": "grp-preliminary",
+  "dataset": "artifacts/grp/preliminary-dataset.parquet",
+  "output_root": "artifacts/grp/experiments",
+  "features": {
+    "round_number": true,
+    "honba": true,
+    "dealer": true,
+    "riichi_sticks": true,
+    "scores": true,
+    "score_differences": false,
+    "current_rank": false
+  },
+  "normalization": {
+    "method": "fixed_divisor",
+    "fixed_value": 100000.0
+  },
+  "model": {
+    "hidden_dims": [64, 64],
+    "activation": "relu",
+    "dropout": 0.0,
+    "output_structure": "self_rank"
+  },
+  "training": {
+    "loss": "cross_entropy",
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "epochs": 50,
+    "early_stopping": true,
+    "early_stopping_patience": 8,
+    "early_stopping_min_delta": 0.0001,
+    "seed": 42,
+    "max_matches_per_split": null,
+    "device": "cpu",
+    "num_workers": 0,
+    "checkpoint_every": 1
+  },
+  "evaluation": {
+    "rewards": [90.0, 45.0, 0.0, -135.0],
+    "calibration_bins": 10,
+    "point_difference_bins": [-30000, -10000, -3000, 3000, 10000, 30000]
+  }
+}

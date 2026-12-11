@@ -1,0 +1,32 @@
+{
+  "format": "riyu-grp-round-start/v1",
+  "input_type": "sqlite",
+  "output": "preliminary-dataset.parquet",
+  "sha256": "f93b098253c5d490483f426abbe082b4de283fa38d13bf085d5179ed821686d5",
+  "source": "data/high_rank/2020.db",
+  "split_fractions": {
+    "test": 0.09999999999999995,
+    "train": 0.8,
+    "validation": 0.1
+  },
+  "split_seed": 20261211,
+  "summary": {
+    "errors": {},
+    "matches_accepted": 1000,
+    "matches_rejected": 0,
+    "matches_seen": 1000,
+    "output_bytes": 550520,
+    "rounds": 10610,
+    "samples": 42440,
+    "split_matches": {
+      "test": 94,
+      "train": 798,
+      "validation": 108
+    },
+    "split_samples": {
+      "test": 4116,
+      "train": 33788,
+      "validation": 4536
+    }
+  }
+}

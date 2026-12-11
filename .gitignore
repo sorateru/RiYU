@@ -14,6 +14,8 @@ __pycache__/
 .DS_Store
 mlruns/
 /artifacts/checkpoints/
+/artifacts/grp/**/*.parquet
+/artifacts/grp/**/*.pt
 /data/
 /local-data/
 /third_party/

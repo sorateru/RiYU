@@ -1,0 +1,24 @@
+{
+  "conditions": {
+    "batch_size": 256,
+    "early_stopping": false,
+    "epochs": 20,
+    "features": "model A",
+    "matches": 1000,
+    "seed": 42
+  },
+  "cpu": {
+    "inference_microseconds_per_sample": 1.4043671027899778,
+    "inference_seconds": 0.005780374995083548,
+    "peak_mps_memory_bytes": null,
+    "peak_process_memory_bytes": 435994624,
+    "training_seconds": 1.819462667001062
+  },
+  "mps": {
+    "inference_microseconds_per_sample": 6.787597181089268,
+    "inference_seconds": 0.027937749997363426,
+    "peak_mps_memory_bytes": 19644416,
+    "peak_process_memory_bytes": 594165760,
+    "training_seconds": 8.066909539003973
+  }
+}

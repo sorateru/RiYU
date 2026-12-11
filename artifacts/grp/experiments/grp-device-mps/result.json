@@ -1,0 +1,780 @@
+{
+  "config": {
+    "dataset": "artifacts/grp/preliminary-dataset.parquet",
+    "evaluation": {
+      "calibration_bins": 10,
+      "point_difference_bins": [
+        -30000,
+        -10000,
+        -3000,
+        3000,
+        10000,
+        30000
+      ],
+      "rewards": [
+        90.0,
+        45.0,
+        0.0,
+        -135.0
+      ]
+    },
+    "experiment_id": "grp-device-mps",
+    "features": {
+      "current_rank": false,
+      "dealer": true,
+      "honba": true,
+      "riichi_sticks": true,
+      "round_number": true,
+      "score_differences": false,
+      "scores": true
+    },
+    "model": {
+      "activation": "relu",
+      "dropout": 0.0,
+      "hidden_dims": [
+        64,
+        64
+      ],
+      "output_structure": "self_rank"
+    },
+    "normalization": {
+      "fixed_value": 100000.0,
+      "method": "fixed_divisor"
+    },
+    "output_root": "artifacts/grp/experiments",
+    "training": {
+      "batch_size": 256,
+      "checkpoint_every": 1,
+      "device": "mps",
+      "early_stopping": false,
+      "early_stopping_min_delta": 0.0001,
+      "early_stopping_patience": 8,
+      "epochs": 20,
+      "learning_rate": 0.001,
+      "loss": "cross_entropy",
+      "max_matches_per_split": null,
+      "num_workers": 0,
+      "seed": 42
+    }
+  },
+  "data": {
+    "bytes": 550520,
+    "feature_names": [
+      "cumulative_round",
+      "honba",
+      "dealer_relative_0",
+      "dealer_relative_1",
+      "dealer_relative_2",
+      "dealer_relative_3",
+      "riichi_points",
+      "score_self",
+      "score_right",
+      "score_across",
+      "score_left"
+    ],
+    "input_dim": 11,
+    "matches": {
+      "test": 94,
+      "train": 798,
+      "validation": 108
+    },
+    "path": "artifacts/grp/preliminary-dataset.parquet",
+    "samples": {
+      "test": 4116,
+      "train": 33788,
+      "validation": 4536
+    },
+    "sha256": "f93b098253c5d490483f426abbe082b4de283fa38d13bf085d5179ed821686d5"
+  },
+  "environment": {
+    "cpu_count": 10,
+    "device": "mps",
+    "machine": "arm64",
+    "mps_available": true,
+    "mps_built": true,
+    "numpy": "2.5.4",
+    "platform": "macOS-15.6-arm64-arm-64bit-Mach-O",
+    "python": "3.13.4",
+    "torch": "2.14.1"
+  },
+  "experiment_id": "grp-device-mps",
+  "git_commit": "637c50c6e2ef3a3e76bfe8ca0bfc82c9aaa2e1a6",
+  "status": "complete",
+  "test": {
+    "accuracy": 0.412779397473275,
+    "brier_score": 0.6549445680022742,
+    "calibration": {
+      "bins": [
+        {
+          "accuracy": null,
+          "confidence": null,
+          "lower": 0.0,
+          "samples": 0,
+          "upper": 0.1
+        },
+        {
+          "accuracy": null,
+          "confidence": null,
+          "lower": 0.1,
+          "samples": 0,
+          "upper": 0.2
+        },
+        {
+          "accuracy": 0.25591098748261476,
+          "confidence": 0.2751359600516785,
+          "lower": 0.2,
+          "samples": 719,
+          "upper": 0.30000000000000004
+        },
+        {
+          "accuracy": 0.3068825910931174,
+          "confidence": 0.3538895986099475,
+          "lower": 0.30000000000000004,
+          "samples": 1235,
+          "upper": 0.4
+        },
+        {
+          "accuracy": 0.38718929254302104,
+          "confidence": 0.44229628741171345,
+          "lower": 0.4,
+          "samples": 1046,
+          "upper": 0.5
+        },
+        {
+          "accuracy": 0.4327956989247312,
+          "confidence": 0.5447486038169553,
+          "lower": 0.5,
+          "samples": 372,
+          "upper": 0.6000000000000001
+        },
+        {
+          "accuracy": 0.631578947368421,
+          "confidence": 0.647307500243187,
+          "lower": 0.6000000000000001,
+          "samples": 228,
+          "upper": 0.7000000000000001
+        },
+        {
+          "accuracy": 0.7607655502392344,
+          "confidence": 0.7518413526019411,
+          "lower": 0.7000000000000001,
+          "samples": 209,
+          "upper": 0.8
+        },
+        {
+          "accuracy": 0.8378378378378378,
+          "confidence": 0.8452195115991541,
+          "lower": 0.8,
+          "samples": 185,
+          "upper": 0.9
+        },
+        {
+          "accuracy": 0.9180327868852459,
+          "confidence": 0.9391358621784898,
+          "lower": 0.9,
+          "samples": 122,
+          "upper": 1.0
+        }
+      ],
+      "ece": 0.04386692395681775
+    },
+    "configured_loss": 1.1943334298184825,
+    "cross_entropy": 1.1943334739419802,
+    "inference_microseconds_per_sample": 6.787597181089268,
+    "inference_seconds": 0.027937749997363426,
+    "observed_rank_point_mean": 0.0,
+    "predicted_rank_point_mean": -2.1010144429664086,
+    "rank_accuracy": {
+      "1": {
+        "accuracy": 0.5247813411078717,
+        "mean_probability": 0.43696388374268286,
+        "samples": 1029
+      },
+      "2": {
+        "accuracy": 0.18756073858114675,
+        "mean_probability": 0.27495934406749767,
+        "samples": 1029
+      },
+      "3": {
+        "accuracy": 0.3838678328474247,
+        "mean_probability": 0.3025087656994487,
+        "samples": 1029
+      },
+      "4": {
+        "accuracy": 0.5549076773566569,
+        "mean_probability": 0.4170760723260576,
+        "samples": 1029
+      }
+    },
+    "rank_point_mae": 57.092335193238256,
+    "rank_point_rmse": 72.32718004551779,
+    "samples": 4116,
+    "segments": {
+      "cumulative_round": {
+        "1": {
+          "accuracy": 0.2986111111111111,
+          "brier_score": 0.7408281557743351,
+          "cross_entropy": 1.3650352638689833,
+          "rank_point_mae": 67.2786276847637,
+          "rank_point_rmse": 82.26414040753971,
+          "samples": 576
+        },
+        "10": {
+          "accuracy": 0.25,
+          "brier_score": 0.797365586793801,
+          "cross_entropy": 1.4912948627782172,
+          "rank_point_mae": 62.474700218997896,
+          "rank_point_rmse": 79.58970704041266,
+          "samples": 20
+        },
+        "11": {
+          "accuracy": 0.25,
+          "brier_score": 0.8736431278653656,
+          "cross_entropy": 1.6424514067283127,
+          "rank_point_mae": 66.12286288524047,
+          "rank_point_rmse": 79.44597662281133,
+          "samples": 8
+        },
+        "2": {
+          "accuracy": 0.3030821917808219,
+          "brier_score": 0.7337447679637292,
+          "cross_entropy": 1.3486886308869375,
+          "rank_point_mae": 66.41781534333386,
+          "rank_point_rmse": 80.47857792275947,
+          "samples": 584
+        },
+        "3": {
+          "accuracy": 0.36007462686567165,
+          "brier_score": 0.6942244934046481,
+          "cross_entropy": 1.2739465331064819,
+          "rank_point_mae": 62.17774093219142,
+          "rank_point_rmse": 75.96955046639806,
+          "samples": 536
+        },
+        "4": {
+          "accuracy": 0.412,
+          "brier_score": 0.6479362667599599,
+          "cross_entropy": 1.1815768681029613,
+          "rank_point_mae": 55.74585639861295,
+          "rank_point_rmse": 70.44099513832283,
+          "samples": 500
+        },
+        "5": {
+          "accuracy": 0.45185185185185184,
+          "brier_score": 0.6431297376299143,
+          "cross_entropy": 1.1715518461731784,
+          "rank_point_mae": 55.5112101890355,
+          "rank_point_rmse": 70.82173306492288,
+          "samples": 540
+        },
+        "6": {
+          "accuracy": 0.513671875,
+          "brier_score": 0.5751568798063764,
+          "cross_entropy": 1.0475621749111013,
+          "rank_point_mae": 49.2273957246251,
+          "rank_point_rmse": 65.18474415148776,
+          "samples": 512
+        },
+        "7": {
+          "accuracy": 0.49353448275862066,
+          "brier_score": 0.5875199386249543,
+          "cross_entropy": 1.0425371786075717,
+          "rank_point_mae": 48.367406332889146,
+          "rank_point_rmse": 63.00642613796669,
+          "samples": 464
+        },
+        "8": {
+          "accuracy": 0.5722222222222222,
+          "brier_score": 0.5360969767293108,
+          "cross_entropy": 0.9573005305850916,
+          "rank_point_mae": 43.52100645014872,
+          "rank_point_rmse": 58.797388870408525,
+          "samples": 360
+        },
+        "9": {
+          "accuracy": 0.125,
+          "brier_score": 0.8840260719566055,
+          "cross_entropy": 1.7523468525120125,
+          "rank_point_mae": 73.89779552584514,
+          "rank_point_rmse": 89.81574292762978,
+          "samples": 16
+        }
+      },
+      "current_rank": {
+        "1": {
+          "accuracy": 0.5471331389698737,
+          "brier_score": 0.5513369979831434,
+          "cross_entropy": 1.0004858471517282,
+          "rank_point_mae": 37.15324469667151,
+          "rank_point_rmse": 55.82017987473832,
+          "samples": 1029
+        },
+        "2": {
+          "accuracy": 0.3226433430515063,
+          "brier_score": 0.729436929805027,
+          "cross_entropy": 1.3381407961454896,
+          "rank_point_mae": 53.900496335361176,
+          "rank_point_rmse": 72.41511473755088,
+          "samples": 1029
+        },
+        "3": {
+          "accuracy": 0.31681243926141883,
+          "brier_score": 0.7305307996384093,
+          "cross_entropy": 1.3271487030685771,
+          "rank_point_mae": 65.9389035490463,
+          "rank_point_rmse": 78.58339825467239,
+          "samples": 1029
+        },
+        "4": {
+          "accuracy": 0.4645286686103013,
+          "brier_score": 0.6084735445825166,
+          "cross_entropy": 1.1115585494021256,
+          "rank_point_mae": 71.37669619187406,
+          "rank_point_rmse": 79.93554959086563,
+          "samples": 1029
+        }
+      },
+      "dealer": {
+        "dealer": {
+          "accuracy": 0.41205053449951407,
+          "brier_score": 0.6576648992368703,
+          "cross_entropy": 1.210344347562523,
+          "rank_point_mae": 55.10257746854782,
+          "rank_point_rmse": 71.77808138116322,
+          "samples": 1029
+        },
+        "non_dealer": {
+          "accuracy": 0.413022351797862,
+          "brier_score": 0.6540377909240752,
+          "cross_entropy": 1.188996516068466,
+          "rank_point_mae": 57.75558776813507,
+          "rank_point_rmse": 72.50928889134617,
+          "samples": 3087
+        }
+      },
+      "point_difference": {
+        "<-30000": {
+          "accuracy": 0.5469483568075117,
+          "brier_score": 0.5286766651838092,
+          "cross_entropy": 0.9190502165650267,
+          "rank_point_mae": 57.19826947079076,
+          "rank_point_rmse": 66.59657296032631,
+          "samples": 426
+        },
+        ">=30000": {
+          "accuracy": 0.8627450980392157,
+          "brier_score": 0.21989039262415702,
+          "cross_entropy": 0.3516217294982591,
+          "rank_point_mae": 6.97315312919068,
+          "rank_point_rmse": 14.57288496293639,
+          "samples": 51
+        },
+        "[-10000,-3000)": {
+          "accuracy": 0.28218465539661897,
+          "brier_score": 0.7551523104669903,
+          "cross_entropy": 1.3977463717339849,
+          "rank_point_mae": 64.30721759215409,
+          "rank_point_rmse": 80.49812262244936,
+          "samples": 769
+        },
+        "[-3000,3000)": {
+          "accuracy": 0.28987194412107103,
+          "brier_score": 0.7315839278619451,
+          "cross_entropy": 1.338584410575647,
+          "rank_point_mae": 59.045239785437175,
+          "rank_point_rmse": 76.17737849585119,
+          "samples": 859
+        },
+        "[-30000,-10000)": {
+          "accuracy": 0.3995433789954338,
+          "brier_score": 0.6814489221496803,
+          "cross_entropy": 1.2427176035378298,
+          "rank_point_mae": 65.88618215884334,
+          "rank_point_rmse": 76.67612894132098,
+          "samples": 1314
+        },
+        "[10000,30000)": {
+          "accuracy": 0.7283950617283951,
+          "brier_score": 0.4046686265334525,
+          "cross_entropy": 0.7453803973803047,
+          "rank_point_mae": 24.354204109226,
+          "rank_point_rmse": 42.86676439915697,
+          "samples": 324
+        },
+        "[3000,10000)": {
+          "accuracy": 0.5227882037533512,
+          "brier_score": 0.599576227938821,
+          "cross_entropy": 1.0919124126976816,
+          "rank_point_mae": 41.910566378168035,
+          "rank_point_rmse": 60.00433305161128,
+          "samples": 373
+        }
+      },
+      "wind": {
+        "east": {
+          "accuracy": 0.3406193078324226,
+          "brier_score": 0.7064191366401212,
+          "cross_entropy": 1.2966840838902827,
+          "rank_point_mae": 63.17882105914934,
+          "rank_point_rmse": 77.69121377452795,
+          "samples": 2196
+        },
+        "extra": {
+          "accuracy": 0.20454545454545456,
+          "brier_score": 0.84274713432056,
+          "cross_entropy": 1.6137058670359785,
+          "rank_point_mae": 67.29185536080463,
+          "rank_point_rmse": 83.42846933291605,
+          "samples": 44
+        },
+        "south": {
+          "accuracy": 0.502132196162047,
+          "brier_score": 0.5902849381266254,
+          "cross_entropy": 1.0646883114992252,
+          "rank_point_mae": 49.72842162771926,
+          "rank_point_rmse": 65.18205303975692,
+          "samples": 1876
+        }
+      }
+    }
+  },
+  "training": {
+    "best_epoch": 20,
+    "parameter_count": 5188,
+    "peak_mps_memory_bytes": 19644416,
+    "peak_process_memory_bytes": 594165760,
+    "stopped_early": false,
+    "training_seconds": 8.066909539003973,
+    "wall_training_seconds": 8.177258374998928
+  },
+  "validation": {
+    "accuracy": 0.45701058201058203,
+    "brier_score": 0.6309660970988785,
+    "calibration": {
+      "bins": [
+        {
+          "accuracy": null,
+          "confidence": null,
+          "lower": 0.0,
+          "samples": 0,
+          "upper": 0.1
+        },
+        {
+          "accuracy": null,
+          "confidence": null,
+          "lower": 0.1,
+          "samples": 0,
+          "upper": 0.2
+        },
+        {
+          "accuracy": 0.2762836185819071,
+          "confidence": 0.2741517019811061,
+          "lower": 0.2,
+          "samples": 818,
+          "upper": 0.30000000000000004
+        },
+        {
+          "accuracy": 0.3635025754231052,
+          "confidence": 0.35067521174924177,
+          "lower": 0.30000000000000004,
+          "samples": 1359,
+          "upper": 0.4
+        },
+        {
+          "accuracy": 0.45706371191135736,
+          "confidence": 0.44273404599556965,
+          "lower": 0.4,
+          "samples": 1083,
+          "upper": 0.5
+        },
+        {
+          "accuracy": 0.5300668151447662,
+          "confidence": 0.5499260989754131,
+          "lower": 0.5,
+          "samples": 449,
+          "upper": 0.6000000000000001
+        },
+        {
+          "accuracy": 0.6341463414634146,
+          "confidence": 0.6464354395866394,
+          "lower": 0.6000000000000001,
+          "samples": 287,
+          "upper": 0.7000000000000001
+        },
+        {
+          "accuracy": 0.7392996108949417,
+          "confidence": 0.7531403660310382,
+          "lower": 0.7000000000000001,
+          "samples": 257,
+          "upper": 0.8
+        },
+        {
+          "accuracy": 0.8516746411483254,
+          "confidence": 0.8441242233417822,
+          "lower": 0.8,
+          "samples": 209,
+          "upper": 0.9
+        },
+        {
+          "accuracy": 0.9459459459459459,
+          "confidence": 0.9375488911126111,
+          "lower": 0.9,
+          "samples": 74,
+          "upper": 1.0
+        }
+      ],
+      "ece": 0.01166128885572549
+    },
+    "configured_loss": 1.1434281488364757,
+    "cross_entropy": 1.143428166295331,
+    "inference_microseconds_per_sample": 5.32995282270025,
+    "inference_seconds": 0.024176666003768332,
+    "observed_rank_point_mean": 0.0,
+    "predicted_rank_point_mean": -1.8899019249647657,
+    "rank_accuracy": {
+      "1": {
+        "accuracy": 0.5511463844797179,
+        "mean_probability": 0.4409389511264887,
+        "samples": 1134
+      },
+      "2": {
+        "accuracy": 0.2257495590828924,
+        "mean_probability": 0.2854846150218468,
+        "samples": 1134
+      },
+      "3": {
+        "accuracy": 0.42328042328042326,
+        "mean_probability": 0.30735761388755245,
+        "samples": 1134
+      },
+      "4": {
+        "accuracy": 0.6278659611992945,
+        "mean_probability": 0.43846019055902535,
+        "samples": 1134
+      }
+    },
+    "rank_point_mae": 54.00002547111922,
+    "rank_point_rmse": 68.74259793595053,
+    "samples": 4536,
+    "segments": {
+      "cumulative_round": {
+        "1": {
+          "accuracy": 0.265,
+          "brier_score": 0.7475072809491812,
+          "cross_entropy": 1.3806390544677623,
+          "rank_point_mae": 68.0534307635855,
+          "rank_point_rmse": 83.38976067747117,
+          "samples": 600
+        },
+        "10": {
+          "accuracy": 0.5,
+          "brier_score": 0.8410569650235019,
+          "cross_entropy": 1.7909297789957486,
+          "rank_point_mae": 67.79134523123503,
+          "rank_point_rmse": 93.99513872741993,
+          "samples": 4
+        },
+        "2": {
+          "accuracy": 0.3649425287356322,
+          "brier_score": 0.7101663649270706,
+          "cross_entropy": 1.3133787192580588,
+          "rank_point_mae": 64.46067598712096,
+          "rank_point_rmse": 78.91391979274316,
+          "samples": 696
+        },
+        "3": {
+          "accuracy": 0.4366883116883117,
+          "brier_score": 0.6604910466743822,
+          "cross_entropy": 1.2033796424753038,
+          "rank_point_mae": 57.87902669447957,
+          "rank_point_rmse": 71.7948873091797,
+          "samples": 616
+        },
+        "4": {
+          "accuracy": 0.4815436241610738,
+          "brier_score": 0.626922609685358,
+          "cross_entropy": 1.1280541779708848,
+          "rank_point_mae": 53.25263879217626,
+          "rank_point_rmse": 66.17398699687394,
+          "samples": 596
+        },
+        "5": {
+          "accuracy": 0.5227272727272727,
+          "brier_score": 0.5925443112070351,
+          "cross_entropy": 1.066567968850158,
+          "rank_point_mae": 48.90029816282094,
+          "rank_point_rmse": 63.12213744272665,
+          "samples": 572
+        },
+        "6": {
+          "accuracy": 0.5,
+          "brier_score": 0.5905759970774568,
+          "cross_entropy": 1.0681168365880405,
+          "rank_point_mae": 48.9177415101624,
+          "rank_point_rmse": 62.916567945840065,
+          "samples": 544
+        },
+        "7": {
+          "accuracy": 0.558,
+          "brier_score": 0.5399379831986134,
+          "cross_entropy": 0.9529608979557171,
+          "rank_point_mae": 42.23094973556277,
+          "rank_point_rmse": 56.23745374315492,
+          "samples": 500
+        },
+        "8": {
+          "accuracy": 0.6188118811881188,
+          "brier_score": 0.4999918467989048,
+          "cross_entropy": 0.8644371495453547,
+          "rank_point_mae": 38.6474583710282,
+          "rank_point_rmse": 51.27086567824579,
+          "samples": 404
+        },
+        "9": {
+          "accuracy": 0.5,
+          "brier_score": 0.8087709427880242,
+          "cross_entropy": 1.6209443498928904,
+          "rank_point_mae": 68.23451665230095,
+          "rank_point_rmse": 89.81296077794288,
+          "samples": 4
+        }
+      },
+      "current_rank": {
+        "1": {
+          "accuracy": 0.5837742504409171,
+          "brier_score": 0.5290375942555811,
+          "cross_entropy": 0.950792900984151,
+          "rank_point_mae": 35.3286270526733,
+          "rank_point_rmse": 52.23387962330438,
+          "samples": 1134
+        },
+        "2": {
+          "accuracy": 0.3236331569664903,
+          "brier_score": 0.7145776816231996,
+          "cross_entropy": 1.2875385284026646,
+          "rank_point_mae": 50.14447909387638,
+          "rank_point_rmse": 67.02211841458866,
+          "samples": 1134
+        },
+        "3": {
+          "accuracy": 0.3959435626102293,
+          "brier_score": 0.6955279994169866,
+          "cross_entropy": 1.260204800044446,
+          "rank_point_mae": 60.72633018147104,
+          "rank_point_rmse": 74.17656361250494,
+          "samples": 1134
+        },
+        "4": {
+          "accuracy": 0.5246913580246914,
+          "brier_score": 0.5847211130997473,
+          "cross_entropy": 1.0751764357500626,
+          "rank_point_mae": 69.80066555645617,
+          "rank_point_rmse": 78.6109022801164,
+          "samples": 1134
+        }
+      },
+      "dealer": {
+        "dealer": {
+          "accuracy": 0.46296296296296297,
+          "brier_score": 0.6280491119311131,
+          "cross_entropy": 1.1447479075546518,
+          "rank_point_mae": 52.05552767925469,
+          "rank_point_rmse": 68.15818200096264,
+          "samples": 1134
+        },
+        "non_dealer": {
+          "accuracy": 0.455026455026455,
+          "brier_score": 0.6319384254881338,
+          "cross_entropy": 1.1429882525422241,
+          "rank_point_mae": 54.64819140174073,
+          "rank_point_rmse": 68.93630226583247,
+          "samples": 3402
+        }
+      },
+      "point_difference": {
+        "<-30000": {
+          "accuracy": 0.5773480662983426,
+          "brier_score": 0.5207301446376619,
+          "cross_entropy": 0.8943692507303194,
+          "rank_point_mae": 57.76086919276645,
+          "rank_point_rmse": 66.69215897520091,
+          "samples": 362
+        },
+        ">=30000": {
+          "accuracy": 0.9090909090909091,
+          "brier_score": 0.13980418500235606,
+          "cross_entropy": 0.2341366777259316,
+          "rank_point_mae": 5.071735660999896,
+          "rank_point_rmse": 11.397338942132574,
+          "samples": 22
+        },
+        "[-10000,-3000)": {
+          "accuracy": 0.31542056074766356,
+          "brier_score": 0.7277868540713864,
+          "cross_entropy": 1.3245220478530861,
+          "rank_point_mae": 56.39415619004186,
+          "rank_point_rmse": 73.2362978160383,
+          "samples": 856
+        },
+        "[-3000,3000)": {
+          "accuracy": 0.3096192384769539,
+          "brier_score": 0.7210728600890757,
+          "cross_entropy": 1.3111720299546852,
+          "rank_point_mae": 56.91152602851323,
+          "rank_point_rmse": 73.84776044030625,
+          "samples": 998
+        },
+        "[-30000,-10000)": {
+          "accuracy": 0.49444807315480077,
+          "brier_score": 0.6315096266733498,
+          "cross_entropy": 1.1546710245553482,
+          "rank_point_mae": 62.99234140529674,
+          "rank_point_rmse": 73.53664358582685,
+          "samples": 1531
+        },
+        "[10000,30000)": {
+          "accuracy": 0.7722222222222223,
+          "brier_score": 0.3598914857479127,
+          "cross_entropy": 0.6725999617216988,
+          "rank_point_mae": 21.9560317205999,
+          "rank_point_rmse": 37.56380152715048,
+          "samples": 360
+        },
+        "[3000,10000)": {
+          "accuracy": 0.5651105651105651,
+          "brier_score": 0.5687070694139473,
+          "cross_entropy": 0.9960678205656233,
+          "rank_point_mae": 35.642643534683124,
+          "rank_point_rmse": 49.598829055219426,
+          "samples": 407
+        }
+      },
+      "wind": {
+        "east": {
+          "accuracy": 0.38636363636363635,
+          "brier_score": 0.6871166342434779,
+          "cross_entropy": 1.2584119502072173,
+          "rank_point_mae": 61.04016830507335,
+          "rank_point_rmse": 75.48789721815422,
+          "samples": 2508
+        },
+        "extra": {
+          "accuracy": 0.5,
+          "brier_score": 0.824913953905763,
+          "cross_entropy": 1.7059370644443195,
+          "rank_point_mae": 68.01293094176799,
+          "rank_point_rmse": 91.92783590427663,
+          "samples": 8
+        },
+        "south": {
+          "accuracy": 0.5445544554455446,
+          "brier_score": 0.5604823693696163,
+          "cross_entropy": 0.9984383637031516,
+          "rank_point_mae": 45.20359900016767,
+          "rank_point_rmse": 59.185148817925835,
+          "samples": 2020
+        }
+      }
+    }
+  }
+}
