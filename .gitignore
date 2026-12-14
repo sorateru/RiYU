@@ -16,6 +16,7 @@ mlruns/
 /artifacts/checkpoints/
 /artifacts/grp/**/*.parquet
 /artifacts/grp/**/*.pt
+/artifacts/grp/**/*.npz
 /data/
 /local-data/
 /third_party/

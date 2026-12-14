@@ -1,0 +1,25 @@
+{
+  "array_bytes": 299423488,
+  "load_stats": {
+    "train": {
+      "array_bytes": 408299904,
+      "mode": "row_group",
+      "rows": 4253124,
+      "rss_delta_bytes": 0,
+      "seconds": 0.3885943750065053
+    },
+    "validation": {
+      "array_bytes": 40835328,
+      "mode": "row_group",
+      "rows": 425368,
+      "rss_delta_bytes": 0,
+      "seconds": 0.09885420800128486
+    }
+  },
+  "mode": "row_group",
+  "peak_process_memory_bytes": 1285177344,
+  "seconds": 0.4903524999972433,
+  "train_matches": 100000,
+  "train_rows": 4253124,
+  "validation_rows": 425368
+}

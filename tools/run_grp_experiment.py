@@ -21,10 +21,30 @@ def main() -> None:
         help="override a dotted config key; may be repeated",
     )
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--evaluate-test",
+        action="store_true",
+        help="explicitly unlock the final test split; normal comparisons use validation only",
+    )
+    parser.add_argument("--reuse-complete", action="store_true")
     args = parser.parse_args()
     config = load_experiment_config(args.config, overrides=args.set)
-    result = run_experiment(config, resume=args.resume)
-    print(json.dumps({"experiment_id": result["experiment_id"], "test": result["test"]}, indent=2))
+    result = run_experiment(
+        config,
+        resume=args.resume,
+        evaluate_test=args.evaluate_test,
+        reuse_complete=args.reuse_complete,
+    )
+    print(
+        json.dumps(
+            {
+                "experiment_id": result["experiment_id"],
+                "validation": result["validation"],
+                "test": result["test"],
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -140,6 +140,18 @@ def test_converter_rejects_partial_hands_and_ambiguous_calls() -> None:
         convert_decoded_match(ambiguous)
 
 
+def test_converter_validates_explicit_tie_ranks_from_starting_dealer() -> None:
+    raw = _decoded(
+        _start(ju=2),
+        {"type": "draw_game", "reason": "exhaustive", "score_deltas": [0, 0, 0, 0]},
+    )
+    raw["final_ranks"] = [3, 4, 1, 2]
+    convert_decoded_match(raw)
+    raw["final_ranks"] = [1, 2, 3, 4]
+    with pytest.raises(MahjongSoulConversionError, match="disagree"):
+        convert_decoded_match(raw)
+
+
 def test_converter_cli_writes_bundle_without_raw_share_url(tmp_path, monkeypatch) -> None:
     source = tmp_path / "decoded.json"
     output = tmp_path / "bundle.json"

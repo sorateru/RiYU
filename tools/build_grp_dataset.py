@@ -18,6 +18,7 @@ def main() -> None:
     parser.add_argument("--split-seed", type=int, default=20261211)
     parser.add_argument("--train-fraction", type=float, default=0.8)
     parser.add_argument("--validation-fraction", type=float, default=0.1)
+    parser.add_argument("--selection-plan")
     args = parser.parse_args()
     summary = build_grp_dataset(
         args.input,
@@ -27,6 +28,7 @@ def main() -> None:
         seed=args.split_seed,
         train_fraction=args.train_fraction,
         validation_fraction=args.validation_fraction,
+        selection_plan=args.selection_plan,
     )
     print(json.dumps(summary.__dict__, ensure_ascii=False, indent=2, sort_keys=True))
 

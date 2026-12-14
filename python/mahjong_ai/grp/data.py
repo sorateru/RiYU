@@ -5,6 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import resource
+import sys
+import time
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
@@ -18,6 +21,7 @@ from mahjong_ai.data.mahjong_soul import DECODED_FORMAT, convert_decoded_match
 from mahjong_ai.data.tenhou import convert_document, decode_archive_xml
 
 from .config import ExperimentConfig
+from .selection import load_selection_plan
 
 
 DATASET_FORMAT = "riyu-grp-round-start/v1"
@@ -35,6 +39,8 @@ class BuildSummary:
     split_samples: dict[str, int]
     errors: dict[str, int]
     output_bytes: int
+    elapsed_seconds: float
+    peak_process_memory_bytes: int
 
 
 def build_grp_dataset(
@@ -46,11 +52,14 @@ def build_grp_dataset(
     seed: int = 20261211,
     train_fraction: float = 0.8,
     validation_fraction: float = 0.1,
+    selection_plan: str | Path | None = None,
 ) -> BuildSummary:
     """Create one reusable Parquet row per round-start and player viewpoint."""
 
     import pyarrow as pa
     import pyarrow.parquet as pq
+
+    started = time.perf_counter()
 
     if input_type not in {"sqlite", "json-dir"}:
         raise ValueError("input_type must be sqlite or json-dir")
@@ -60,9 +69,13 @@ def build_grp_dataset(
         raise ValueError("split fractions must be in (0, 1)")
     if train_fraction + validation_fraction >= 1:
         raise ValueError("train + validation fractions must be less than one")
+    if selection_plan is not None and max_matches:
+        raise ValueError("max_matches cannot be combined with selection_plan")
 
     source = Path(input_path)
     output = Path(output_path)
+    plan_path = Path(selection_plan) if selection_plan is not None else None
+    plan = load_selection_plan(plan_path) if plan_path is not None else None
     if output.exists():
         raise FileExistsError(f"refusing to overwrite existing dataset: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -87,6 +100,7 @@ def build_grp_dataset(
             },
             sort_keys=True,
         ).encode(),
+        b"selection_plan_sha256": _file_sha256(plan_path).encode() if plan_path else b"",
     }
 
     def flush() -> None:
@@ -101,7 +115,12 @@ def build_grp_dataset(
         writer.write_table(table, row_group_size=65_536)
         pending_rows.clear()
 
-    iterator = _iter_sqlite_matches(source) if input_type == "sqlite" else _iter_json_matches(source)
+    selected_ids = set(plan) if plan is not None else None
+    iterator = (
+        _iter_sqlite_matches(source, selected_ids=selected_ids)
+        if input_type == "sqlite"
+        else _iter_json_matches(source)
+    )
     try:
         for match_id, rounds_or_error in iterator:
             if max_matches and matches_seen >= max_matches:
@@ -111,8 +130,19 @@ def build_grp_dataset(
                 errors[f"{type(rounds_or_error).__name__}: {str(rounds_or_error)[:160]}"] += 1
                 continue
             try:
+                assignment = plan.get(match_id) if plan is not None else None
+                if plan is not None and assignment is None:
+                    continue
                 match_rows = _match_rows(
-                    match_id, rounds_or_error, seed, train_fraction, validation_fraction
+                    match_id,
+                    rounds_or_error,
+                    seed,
+                    train_fraction,
+                    validation_fraction,
+                    split_override=assignment[0] if assignment else None,
+                    split_index=assignment[1] if assignment else None,
+                    selection_index=assignment[2] if assignment else None,
+                    source_month=assignment[3] if assignment else None,
                 )
             except Exception as error:
                 errors[f"{type(error).__name__}: {str(error)[:160]}"] += 1
@@ -147,6 +177,8 @@ def build_grp_dataset(
         split_samples=dict(sorted(split_samples.items())),
         errors=dict(errors.most_common()),
         output_bytes=output.stat().st_size,
+        elapsed_seconds=time.perf_counter() - started,
+        peak_process_memory_bytes=_peak_process_memory_bytes(),
     )
     manifest = {
         "format": DATASET_FORMAT,
@@ -154,6 +186,8 @@ def build_grp_dataset(
         "input_type": input_type,
         "output": output.name,
         "split_seed": seed,
+        "selection_plan": str(plan_path) if plan_path else None,
+        "selection_plan_sha256": _file_sha256(plan_path) if plan_path else None,
         "split_fractions": {
             "train": train_fraction,
             "validation": validation_fraction,
@@ -169,7 +203,11 @@ def build_grp_dataset(
     return summary
 
 
-def _iter_sqlite_matches(path: Path) -> Iterator[tuple[str, list[EventLog] | Exception]]:
+def _iter_sqlite_matches(
+    path: Path,
+    *,
+    selected_ids: set[str] | None = None,
+) -> Iterator[tuple[str, list[EventLog] | Exception]]:
     if not path.is_file():
         raise FileNotFoundError(path)
     connection = sqlite3.connect(f"file:{path.resolve()}?mode=ro", uri=True)
@@ -179,6 +217,8 @@ def _iter_sqlite_matches(path: Path) -> Iterator[tuple[str, list[EventLog] | Exc
             "WHERE was_error = 0 AND is_tonpusen = 0 AND is_hirosima = 0 ORDER BY log_id"
         ):
             anonymous_id = hashlib.sha256(str(raw_log_id).encode()).hexdigest()
+            if selected_ids is not None and anonymous_id not in selected_ids:
+                continue
             try:
                 converted = convert_document(decode_archive_xml(blob), str(raw_log_id))
                 match_id = converted[0].log.log_id.rsplit("-r", 1)[0] if converted else anonymous_id
@@ -218,6 +258,11 @@ def _match_rows(
     seed: int,
     train_fraction: float,
     validation_fraction: float,
+    *,
+    split_override: str | None = None,
+    split_index: int | None = None,
+    selection_index: int | None = None,
+    source_month: str | None = None,
 ) -> list[dict[str, Any]]:
     if not rounds:
         return []
@@ -226,8 +271,9 @@ def _match_rows(
         raise ValueError("inconsistent final scores across rounds")
     if sum(final_scores) % 100 != 0:
         raise ValueError("final scores are not expressed in 100-point units")
-    final_ranks = _ranks(final_scores)
-    split = _stable_split(match_id, seed, train_fraction, validation_fraction)
+    starting_dealer = _starting_dealer(rounds)
+    final_ranks = _ranks(final_scores, starting_dealer=starting_dealer)
+    split = split_override or _stable_split(match_id, seed, train_fraction, validation_fraction)
     output: list[dict[str, Any]] = []
     previous_round = -1
     for log in rounds:
@@ -252,7 +298,7 @@ def _match_rows(
         riichi_points = int(info["riichi_sticks"]) * 1000
         if not 0 <= dealer < 4 or honba < 0 or riichi_points < 0:
             raise ValueError("invalid round metadata")
-        current_ranks = _ranks(scores)
+        current_ranks = _ranks(scores, starting_dealer=starting_dealer)
         for observer in range(4):
             relative_scores = [scores[(observer + offset) % 4] for offset in RELATIVE_SEATS]
             output.append(
@@ -260,6 +306,9 @@ def _match_rows(
                     "match_id": match_id,
                     "round_id": log.log_id,
                     "split": split,
+                    "split_index": split_index if split_index is not None else -1,
+                    "selection_index": selection_index if selection_index is not None else -1,
+                    "source_month": source_month or "unknown",
                     "observer": observer,
                     "cumulative_round": cumulative_round,
                     "honba": honba,
@@ -291,11 +340,31 @@ def _cumulative_round(wind: str, hand_number: int) -> int:
     return winds[wind] * 4 + hand_number
 
 
-def _ranks(scores: Iterable[int]) -> tuple[int, int, int, int]:
+def _starting_dealer(rounds: list[EventLog]) -> int:
+    for log in rounds:
+        if not log.observations.get(0):
+            continue
+        event = log.observations[0][0]
+        info = event.get("round", {})
+        if info.get("wind") == "east" and int(info.get("hand_number", 0)) == 1:
+            return int(info["dealer"])
+    # Legacy isolated-round fixtures and partial logs do not establish the
+    # starting seat.  Existing Tenhou archives normalize the starting East to 0.
+    return 0
+
+
+def _ranks(
+    scores: Iterable[int],
+    *,
+    starting_dealer: int = 0,
+) -> tuple[int, int, int, int]:
     values = tuple(scores)
     if len(values) != 4:
         raise ValueError("ranking requires four scores")
-    order = sorted(range(4), key=lambda seat: (-values[seat], seat))
+    if not 0 <= starting_dealer < 4:
+        raise ValueError("starting_dealer must be between zero and three")
+    priority = {(starting_dealer + offset) % 4: offset for offset in range(4)}
+    order = sorted(range(4), key=lambda seat: (-values[seat], priority[seat]))
     result = [0] * 4
     for rank, seat in enumerate(order, start=1):
         result[seat] = rank
@@ -321,7 +390,7 @@ def _file_sha256(path: Path) -> str:
 
 
 class GRPDataModule:
-    """Load a reusable raw dataset and materialize configured feature arrays."""
+    """Read only required Parquet columns and materialize compact NumPy arrays."""
 
     SCORE_COLUMNS = ("score_self", "score_right", "score_across", "score_left")
     DIFF_COLUMNS = ("diff_right", "diff_across", "diff_left")
@@ -337,60 +406,64 @@ class GRPDataModule:
 
         self.config = config
         self.path = Path(config.dataset)
-        table = pq.read_table(self.path)
-        metadata = table.schema.metadata or {}
+        self._parquet = pq.ParquetFile(self.path, memory_map=True)
+        metadata = self._parquet.schema_arrow.metadata or {}
         if metadata.get(b"riyu_dataset", b"").decode() != DATASET_FORMAT:
             raise ValueError(f"not a {DATASET_FORMAT} dataset: {self.path}")
-        self._data = table.to_pydict()
         self.feature_names = self._feature_names()
+        self.last_load_stats: dict[str, dict[str, Any]] = {}
+        requested = config.training.loader_mode
+        self.loader_mode = "in_memory" if requested == "auto" else requested
 
     def split_arrays(self, split: str) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
-        indices = np.flatnonzero(np.asarray(self._data["split"], dtype=object) == split)
-        limit = self.config.training.max_matches_per_split
-        if limit is not None:
-            allowed = sorted({self._data["match_id"][index] for index in indices})[:limit]
-            allowed_set = set(allowed)
-            indices = np.asarray([index for index in indices if self._data["match_id"][index] in allowed_set])
-        if indices.size == 0:
-            raise ValueError(f"dataset split {split!r} is empty")
-        features = self._encode_features(indices)
-        if self.config.model.output_structure == "self_rank":
-            labels = np.asarray([self._data["final_rank"][index] - 1 for index in indices], dtype=np.int64)
+        started = __import__("time").perf_counter()
+        before = _current_process_memory_bytes()
+        if self.loader_mode == "row_group":
+            features, labels, metadata = self._read_row_groups(split)
         else:
-            labels = np.asarray(
-                [[self._data[column][index] - 1 for column in self.ALL_RANK_COLUMNS] for index in indices],
-                dtype=np.int64,
-            )
-        metadata = {
-            key: np.asarray([self._data[key][index] for index in indices])
-            for key in (
-                "match_id",
-                "cumulative_round",
-                "current_rank",
-                "diff_right",
-                "diff_across",
-                "diff_left",
-                "dealer_relative",
-            )
+            features, labels, metadata = self._read_in_memory(split)
+        if not len(labels):
+            raise ValueError(f"dataset split {split!r} is empty")
+        self.last_load_stats[split] = {
+            "mode": self.loader_mode,
+            "seconds": __import__("time").perf_counter() - started,
+            "rows": int(len(labels)),
+            "matches": int(len(np.unique(metadata["match_id"]))),
+            "array_bytes": int(features.nbytes + labels.nbytes + sum(value.nbytes for value in metadata.values())),
+            "rss_delta_bytes": max(0, _current_process_memory_bytes() - before),
         }
         return features, labels, metadata
 
     def dataset_info(self) -> dict[str, Any]:
-        matches = Counter()
-        samples = Counter(self._data["split"])
-        for match_id, split in zip(self._data["match_id"], self._data["split"], strict=True):
-            matches[(split, match_id)] = 1
+        manifest_path = self.path.with_suffix(".manifest.json")
+        if manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            samples = manifest["summary"]["split_samples"]
+            matches = manifest["summary"]["split_matches"]
+        else:
+            import pyarrow.parquet as pq
+
+            columns = ["split", "selection_index"] if "selection_index" in self._parquet.schema_arrow.names else ["split", "match_id"]
+            table = pq.read_table(self.path, columns=columns, memory_map=True)
+            split_values = table["split"].to_numpy(zero_copy_only=False)
+            match_values = table[columns[1]].to_numpy(zero_copy_only=False)
+            samples = Counter(map(str, split_values))
+            matches = {
+                split: int(len(np.unique(match_values[split_values == split])))
+                for split in sorted(samples)
+            }
+        parquet_metadata = self._parquet.schema_arrow.metadata or {}
         return {
             "path": str(self.path.resolve()),
             "bytes": self.path.stat().st_size,
             "sha256": _file_sha256(self.path),
             "samples": dict(sorted(samples.items())),
-            "matches": {
-                split: sum(1 for split_name, _match in matches if split_name == split)
-                for split in sorted(samples)
-            },
+            "matches": dict(sorted(matches.items())),
             "feature_names": self.feature_names,
             "input_dim": len(self.feature_names),
+            "loader_mode": self.loader_mode,
+            "load_stats": self.last_load_stats,
+            "selection_plan_sha256": parquet_metadata.get(b"selection_plan_sha256", b"").decode() or None,
         }
 
     def _feature_names(self) -> list[str]:
@@ -414,35 +487,138 @@ class GRPDataModule:
             raise ValueError("at least one feature must be enabled")
         return names
 
-    def _encode_features(self, indices: np.ndarray) -> np.ndarray:
+    def _required_columns(self) -> list[str]:
+        cfg = self.config.features
+        columns = {"split", "cumulative_round", "current_rank", "diff_right", "diff_across", "diff_left", "dealer_relative"}
+        if "selection_index" in self._parquet.schema_arrow.names:
+            columns.update(("selection_index", "split_index"))
+        else:
+            columns.add("match_id")
+        if cfg.honba:
+            columns.add("honba")
+        if cfg.riichi_sticks:
+            columns.add("riichi_points")
+        if cfg.scores:
+            columns.update(self.SCORE_COLUMNS)
+        if self.config.model.output_structure == "self_rank":
+            columns.add("final_rank")
+        else:
+            columns.update(self.ALL_RANK_COLUMNS)
+        return sorted(columns)
+
+    def _filter(self, table: Any, split: str) -> Any:
+        import pyarrow.compute as pc
+
+        mask = pc.equal(table["split"], split)
+        train_limit = self.config.training.max_train_matches
+        legacy_limit = self.config.training.max_matches_per_split
+        limit = train_limit if split == "train" and train_limit is not None else legacy_limit
+        if limit is not None and "split_index" in table.schema.names:
+            mask = pc.and_(mask, pc.less(table["split_index"], limit))
+        filtered = table.filter(mask)
+        if limit is not None and "split_index" not in table.schema.names and len(filtered):
+            ids = filtered["match_id"].to_numpy(zero_copy_only=False)
+            allowed = set(sorted(set(ids.tolist()))[:limit])
+            filtered = filtered.filter(pc.is_in(filtered["match_id"], value_set=__import__("pyarrow").array(list(allowed))))
+        return filtered
+
+    def _read_in_memory(self, split: str) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
+        import pyarrow.parquet as pq
+
+        table = pq.read_table(self.path, columns=self._required_columns(), memory_map=True)
+        return self._encode_table(self._filter(table, split))
+
+    def _read_row_groups(self, split: str) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
+        feature_parts: list[np.ndarray] = []
+        label_parts: list[np.ndarray] = []
+        metadata_parts: dict[str, list[np.ndarray]] = defaultdict(list)
+        for batch in self._parquet.iter_batches(batch_size=65_536, columns=self._required_columns()):
+            filtered = self._filter(batch, split)
+            if not len(filtered):
+                continue
+            features, labels, metadata = self._encode_table(filtered)
+            feature_parts.append(features)
+            label_parts.append(labels)
+            for key, values in metadata.items():
+                metadata_parts[key].append(values)
+        if not label_parts:
+            return np.empty((0, len(self.feature_names)), dtype=np.float32), np.empty(0, dtype=np.int64), {}
+        return (
+            np.concatenate(feature_parts),
+            np.concatenate(label_parts),
+            {key: np.concatenate(parts) for key, parts in metadata_parts.items()},
+        )
+
+    def _encode_table(self, table: Any) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
         cfg = self.config.features
         columns: list[np.ndarray] = []
         if cfg.round_number:
-            columns.append(self._numeric("cumulative_round", indices))
+            columns.append(self._numeric(table, "cumulative_round"))
         if cfg.honba:
-            columns.append(self._numeric("honba", indices))
+            columns.append(self._numeric(table, "honba"))
         if cfg.dealer:
-            values = self._numeric("dealer_relative", indices).astype(np.int64)
+            values = self._numeric(table, "dealer_relative").astype(np.int64)
             columns.extend((values == index).astype(np.float32) for index in range(4))
         if cfg.riichi_sticks:
-            columns.append(self._points("riichi_points", indices, center=False))
+            columns.append(self._points(table, "riichi_points", center=False))
         if cfg.scores:
-            columns.extend(self._points(column, indices, center=True) for column in self.SCORE_COLUMNS)
+            columns.extend(self._points(table, column, center=True) for column in self.SCORE_COLUMNS)
         if cfg.score_differences:
-            columns.extend(self._points(column, indices, center=False) for column in self.DIFF_COLUMNS)
+            columns.extend(self._points(table, column, center=False) for column in self.DIFF_COLUMNS)
         if cfg.current_rank:
-            values = self._numeric("current_rank", indices).astype(np.int64)
+            values = self._numeric(table, "current_rank").astype(np.int64)
             columns.extend((values == rank).astype(np.float32) for rank in range(1, 5))
-        return np.stack(columns, axis=1).astype(np.float32, copy=False)
+        features = np.stack(columns, axis=1).astype(np.float32, copy=False)
+        if self.config.model.output_structure == "self_rank":
+            labels = self._numeric(table, "final_rank").astype(np.int64) - 1
+        else:
+            labels = np.stack(
+                [self._numeric(table, column).astype(np.int64) - 1 for column in self.ALL_RANK_COLUMNS],
+                axis=1,
+            )
+        match_column = "selection_index" if "selection_index" in table.schema.names else "match_id"
+        metadata = {
+            "match_id": self._array(table, match_column),
+            **{
+                key: self._numeric(table, key)
+                for key in (
+                    "cumulative_round",
+                    "current_rank",
+                    "diff_right",
+                    "diff_across",
+                    "diff_left",
+                    "dealer_relative",
+                )
+            },
+        }
+        return features, labels, metadata
 
-    def _numeric(self, name: str, indices: np.ndarray) -> np.ndarray:
-        return np.asarray([self._data[name][index] for index in indices], dtype=np.float32)
+    @staticmethod
+    def _array(table: Any, name: str) -> np.ndarray:
+        return np.asarray(table[name].to_numpy(zero_copy_only=False))
 
-    def _points(self, name: str, indices: np.ndarray, *, center: bool) -> np.ndarray:
-        values = self._numeric(name, indices)
+    def _numeric(self, table: Any, name: str) -> np.ndarray:
+        return self._array(table, name).astype(np.float32, copy=False)
+
+    def _points(self, table: Any, name: str, *, center: bool) -> np.ndarray:
+        values = self._numeric(table, name)
         method = self.config.normalization.method
         if method == "none":
             return values
         if method == "centered_fixed" and center:
             values = values - 25_000.0
         return values / self.config.normalization.fixed_value
+
+
+def _current_process_memory_bytes() -> int:
+    try:
+        import psutil
+
+        return int(psutil.Process().memory_info().rss)
+    except ImportError:
+        return 0
+
+
+def _peak_process_memory_bytes() -> int:
+    value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return int(value if sys.platform == "darwin" else value * 1024)

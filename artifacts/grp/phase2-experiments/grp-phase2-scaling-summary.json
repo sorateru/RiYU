@@ -1,0 +1,250 @@
+{
+  "experiment": "training_data_scaling",
+  "models": [
+    {
+      "accuracy": 0.46419570818679357,
+      "best_epoch": 71,
+      "bootstrap": {
+        "accuracy": {
+          "bootstrap_mean": 0.46406994640229676,
+          "lower": 0.46108023938121656,
+          "upper": 0.4671627097368191
+        },
+        "brier_score": {
+          "bootstrap_mean": 0.6194141469984692,
+          "lower": 0.6170115467395122,
+          "upper": 0.6219573178990304
+        },
+        "confidence": 0.95,
+        "cross_entropy": {
+          "bootstrap_mean": 1.1291441558252,
+          "lower": 1.1244374979973986,
+          "upper": 1.1342773862108366
+        },
+        "matches": 10000,
+        "rank_point_mae": {
+          "bootstrap_mean": 53.40252558286305,
+          "lower": 53.165119959259776,
+          "upper": 53.619844126624315
+        },
+        "rank_point_rmse": {
+          "bootstrap_mean": 69.75693488302105,
+          "lower": 69.48802328698608,
+          "upper": 70.03634900353133
+        },
+        "replicates": 500,
+        "unit": "match"
+      },
+      "brier_improvement_vs_1000": 0.0,
+      "brier_score": 0.6193262675069713,
+      "calibration_ece": 0.008360473916187623,
+      "cross_entropy": 1.1289610373648655,
+      "cross_entropy_improvement_vs_1000": 0.0,
+      "experiment_id": "grp-phase2-scaling-1000",
+      "inference_seconds": 0.6869819999992615,
+      "model_only_batched_seconds": 0.11637695800163783,
+      "optimizer_steps": 13778,
+      "peak_process_memory_bytes": 1506902016,
+      "rank_point_rmse": 69.74767585502377,
+      "train_matches_requested": 1000,
+      "train_rows": 42352,
+      "training_seconds": 135.2214925000444
+    },
+    {
+      "accuracy": 0.4682040021816404,
+      "best_epoch": 45,
+      "bootstrap": {
+        "accuracy": {
+          "bootstrap_mean": 0.4680867300450594,
+          "lower": 0.4651147409980119,
+          "upper": 0.4713057708610782
+        },
+        "brier_score": {
+          "bootstrap_mean": 0.6145510512335811,
+          "lower": 0.6120751961757028,
+          "upper": 0.6171510719075911
+        },
+        "confidence": 0.95,
+        "cross_entropy": {
+          "bootstrap_mean": 1.1197898502512635,
+          "lower": 1.115179222301966,
+          "upper": 1.1247832163574571
+        },
+        "matches": 10000,
+        "rank_point_mae": {
+          "bootstrap_mean": 53.388929656938004,
+          "lower": 53.15690199978646,
+          "upper": 53.61126454065762
+        },
+        "rank_point_rmse": {
+          "bootstrap_mean": 69.56647997393182,
+          "lower": 69.2944136142046,
+          "upper": 69.84786319909492
+        },
+        "replicates": 500,
+        "unit": "match"
+      },
+      "brier_improvement_vs_1000": 0.004874181044083548,
+      "brier_score": 0.6144520864628877,
+      "calibration_ece": 0.004512799150403956,
+      "cross_entropy": 1.1195985555440326,
+      "cross_entropy_improvement_vs_1000": 0.00936248182083288,
+      "experiment_id": "grp-phase2-scaling-5000",
+      "inference_seconds": 0.6200435829960043,
+      "model_only_batched_seconds": 0.15918887499719858,
+      "optimizer_steps": 47424,
+      "peak_process_memory_bytes": 1059012608,
+      "rank_point_rmse": 69.55666553936626,
+      "train_matches_requested": 5000,
+      "train_rows": 212804,
+      "training_seconds": 111.57913904187444
+    },
+    {
+      "accuracy": 0.469983637697241,
+      "best_epoch": 30,
+      "bootstrap": {
+        "accuracy": {
+          "bootstrap_mean": 0.4698710667398561,
+          "lower": 0.4668575163898297,
+          "upper": 0.47304239430508566
+        },
+        "brier_score": {
+          "bootstrap_mean": 0.6138773000990284,
+          "lower": 0.6113063197073506,
+          "upper": 0.6165576325370039
+        },
+        "confidence": 0.95,
+        "cross_entropy": {
+          "bootstrap_mean": 1.1183089859804263,
+          "lower": 1.1133792428364029,
+          "upper": 1.12342417841078
+        },
+        "matches": 10000,
+        "rank_point_mae": {
+          "bootstrap_mean": 53.58913026976543,
+          "lower": 53.35868357230911,
+          "upper": 53.81165636928159
+        },
+        "rank_point_rmse": {
+          "bootstrap_mean": 69.5465058313596,
+          "lower": 69.27662601913185,
+          "upper": 69.83911573857071
+        },
+        "replicates": 500,
+        "unit": "match"
+      },
+      "brier_improvement_vs_1000": 0.005542911193010425,
+      "brier_score": 0.6137833563139609,
+      "calibration_ece": 0.005838357890488045,
+      "cross_entropy": 1.1181237377605506,
+      "cross_entropy_improvement_vs_1000": 0.010837299604314898,
+      "experiment_id": "grp-phase2-scaling-10000",
+      "inference_seconds": 0.7250646250031423,
+      "model_only_batched_seconds": 0.08613766700727865,
+      "optimizer_steps": 69846,
+      "peak_process_memory_bytes": 1071120384,
+      "rank_point_rmse": 69.53661551723147,
+      "train_matches_requested": 10000,
+      "train_rows": 425496,
+      "training_seconds": 112.9765568759758
+    },
+    {
+      "accuracy": 0.4709287017359087,
+      "best_epoch": 19,
+      "bootstrap": {
+        "accuracy": {
+          "bootstrap_mean": 0.47081726187325,
+          "lower": 0.46765734131464937,
+          "upper": 0.4739753416396237
+        },
+        "brier_score": {
+          "bootstrap_mean": 0.6126311002036452,
+          "lower": 0.6100975014391907,
+          "upper": 0.6153333789492091
+        },
+        "confidence": 0.95,
+        "cross_entropy": {
+          "bootstrap_mean": 1.1154984705238644,
+          "lower": 1.1106881970096854,
+          "upper": 1.1206863625196275
+        },
+        "matches": 10000,
+        "rank_point_mae": {
+          "bootstrap_mean": 53.43368683083978,
+          "lower": 53.19959274086801,
+          "upper": 53.662419332573386
+        },
+        "rank_point_rmse": {
+          "bootstrap_mean": 69.5052650804188,
+          "lower": 69.23095319718563,
+          "upper": 69.80049988035971
+        },
+        "replicates": 500,
+        "unit": "match"
+      },
+      "brier_improvement_vs_1000": 0.006793363217062254,
+      "brier_score": 0.612532904289909,
+      "calibration_ece": 0.005374511937402014,
+      "cross_entropy": 1.1153121692397703,
+      "cross_entropy_improvement_vs_1000": 0.013648868125095248,
+      "experiment_id": "grp-phase2-scaling-50000",
+      "inference_seconds": 0.6912733749923063,
+      "model_only_batched_seconds": 0.2250625409942586,
+      "optimizer_steps": 257424,
+      "peak_process_memory_bytes": 1255849984,
+      "rank_point_rmse": 69.49487264288682,
+      "train_matches_requested": 50000,
+      "train_rows": 2125696,
+      "training_seconds": 213.32187358597002
+    },
+    {
+      "accuracy": 0.47220994527091836,
+      "best_epoch": 20,
+      "bootstrap": {
+        "accuracy": {
+          "bootstrap_mean": 0.47210998120414993,
+          "lower": 0.4690707858722583,
+          "upper": 0.47525552207700544
+        },
+        "brier_score": {
+          "bootstrap_mean": 0.6122385515360598,
+          "lower": 0.6097087904385847,
+          "upper": 0.6148725437919426
+        },
+        "confidence": 0.95,
+        "cross_entropy": {
+          "bootstrap_mean": 1.1147663538290282,
+          "lower": 1.11005611785875,
+          "upper": 1.1197021445609006
+        },
+        "matches": 10000,
+        "rank_point_mae": {
+          "bootstrap_mean": 53.50705650491191,
+          "lower": 53.27905999546553,
+          "upper": 53.73935132459818
+        },
+        "rank_point_rmse": {
+          "bootstrap_mean": 69.48880658709416,
+          "lower": 69.21628274912695,
+          "upper": 69.78240646567878
+        },
+        "replicates": 500,
+        "unit": "match"
+      },
+      "brier_improvement_vs_1000": 0.007187440125614786,
+      "brier_score": 0.6121388273813565,
+      "calibration_ece": 0.001260512353211068,
+      "cross_entropy": 1.1145742407513044,
+      "cross_entropy_improvement_vs_1000": 0.014386796613561126,
+      "experiment_id": "grp-phase2-scaling-100000",
+      "inference_seconds": 0.8098825419874629,
+      "model_only_batched_seconds": 0.12219950000871904,
+      "optimizer_steps": 531648,
+      "peak_process_memory_bytes": 1746403328,
+      "rank_point_rmse": 69.4782333640715,
+      "train_matches_requested": 100000,
+      "train_rows": 4253124,
+      "training_seconds": 405.51598408198333
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "database": "data/high_rank/2020.db",
+  "database_bytes": 2211529728,
+  "exclude_dataset": "artifacts/grp/preliminary-dataset.parquet",
+  "exclude_dataset_sha256": "f93b098253c5d490483f426abbe082b4de283fa38d13bf085d5179ed821686d5",
+  "format": "riyu-grp-selection-plan/v1",
+  "plan": "phase2-selection.parquet",
+  "plan_sha256": "9d45752809d04d9e25c4ce358228fc100b3e3aa8f1cadbe0cd9df2ff7dc07c97",
+  "seed": 20261211,
+  "selection": {
+    "method": "seeded-hash-within-month-round-robin",
+    "nested_train_prefix": 100000,
+    "test_next": 10000,
+    "validation_first": 10000
+  },
+  "summary": {
+    "duplicate_source_rows": 0,
+    "eligible_matches": 218858,
+    "excluded_previous_matches": 1000,
+    "monthly_counts": {
+      "202001": {
+        "test": 833,
+        "train": 8333,
+        "validation": 834
+      },
+      "202002": {
+        "test": 833,
+        "train": 8333,
+        "validation": 834
+      },
+      "202003": {
+        "test": 833,
+        "train": 8333,
+        "validation": 834
+      },
+      "202004": {
+        "test": 833,
+        "train": 8333,
+        "validation": 834
+      },
+      "202005": {
+        "test": 834,
+        "train": 8333,
+        "validation": 833
+      },
+      "202006": {
+        "test": 834,
+        "train": 8333,
+        "validation": 833
+      },
+      "202007": {
+        "test": 834,
+        "train": 8333,
+        "validation": 833
+      },
+      "202008": {
+        "test": 834,
+        "train": 8333,
+        "validation": 833
+      },
+      "202009": {
+        "test": 833,
+        "train": 8334,
+        "validation": 833
+      },
+      "202010": {
+        "test": 833,
+        "train": 8334,
+        "validation": 833
+      },
+      "202011": {
+        "test": 833,
+        "train": 8334,
+        "validation": 833
+      },
+      "202012": {
+        "test": 833,
+        "train": 8334,
+        "validation": 833
+      }
+    },
+    "output_bytes": 8881950,
+    "test_matches": 10000,
+    "train_matches": 100000,
+    "unique_source_hashes": 218858,
+    "validation_matches": 10000
+  }
+}

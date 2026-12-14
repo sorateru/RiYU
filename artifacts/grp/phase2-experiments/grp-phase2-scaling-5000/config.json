@@ -1,0 +1,78 @@
+{
+  "dataset": "artifacts/grp/phase2-dataset.parquet",
+  "evaluation": {
+    "bootstrap_confidence": 0.95,
+    "bootstrap_replicates": 500,
+    "bootstrap_seed": 20261211,
+    "calibration_bins": 10,
+    "point_difference_bins": [
+      -30000,
+      -10000,
+      -3000,
+      3000,
+      10000,
+      30000
+    ],
+    "reward_systems": {
+      "symmetric": [
+        45.0,
+        15.0,
+        -15.0,
+        -45.0
+      ],
+      "top_heavy": [
+        90.0,
+        30.0,
+        0.0,
+        -120.0
+      ]
+    },
+    "rewards": [
+      90.0,
+      45.0,
+      0.0,
+      -135.0
+    ]
+  },
+  "experiment_id": "grp-phase2-scaling-5000",
+  "features": {
+    "current_rank": false,
+    "dealer": true,
+    "honba": true,
+    "riichi_sticks": true,
+    "round_number": true,
+    "score_differences": true,
+    "scores": true
+  },
+  "model": {
+    "activation": "relu",
+    "dropout": 0.0,
+    "hidden_dims": [
+      64,
+      64
+    ],
+    "output_structure": "self_rank"
+  },
+  "normalization": {
+    "fixed_value": 100000.0,
+    "method": "fixed_divisor"
+  },
+  "output_root": "artifacts/grp/phase2-experiments",
+  "purpose": "Experiment 1: training data scaling (5000 matches)",
+  "training": {
+    "batch_size": 256,
+    "checkpoint_every": 1,
+    "device": "cpu",
+    "early_stopping": true,
+    "early_stopping_min_delta": 1e-05,
+    "early_stopping_patience": 12,
+    "epochs": 100,
+    "learning_rate": 0.001,
+    "loader_mode": "row_group",
+    "loss": "cross_entropy",
+    "max_matches_per_split": null,
+    "max_train_matches": 5000,
+    "num_workers": 0,
+    "seed": 42
+  }
+}

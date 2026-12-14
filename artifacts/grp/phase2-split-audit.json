@@ -1,0 +1,26 @@
+{
+  "dataset_matches": {
+    "test": 10000,
+    "train": 100000,
+    "validation": 10000
+  },
+  "dataset_plan_index_mismatch": {
+    "test": 0,
+    "train": 0,
+    "validation": 0
+  },
+  "excluded_previous_overlap": 0,
+  "plan_rows": 120000,
+  "plan_unique_matches": 120000,
+  "plan_unique_selection_indices": 120000,
+  "split_matches": {
+    "test": 10000,
+    "train": 100000,
+    "validation": 10000
+  },
+  "split_pairwise_overlap": {
+    "test:train": 0,
+    "test:validation": 0,
+    "train:validation": 0
+  }
+}

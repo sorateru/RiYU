@@ -201,12 +201,39 @@ def convert_decoded_match(raw: dict[str, Any]) -> list[dict[str, Any]]:
             for index in range(4)
         ),
     )
+    explicit_ranks = raw.get("final_ranks")
+    if explicit_ranks is None and isinstance(raw.get("result"), dict):
+        explicit_ranks = raw["result"].get("final_ranks")
+    if explicit_ranks is not None:
+        if (
+            not isinstance(explicit_ranks, list)
+            or len(explicit_ranks) != 4
+            or sorted(explicit_ranks) != [1, 2, 3, 4]
+        ):
+            raise MahjongSoulConversionError("final_ranks must be a permutation of 1..4")
+        starting_dealer = int(rounds[0].streams[0][0]["round"]["dealer"])
+        calculated = _ranks_from_scores(final_scores, starting_dealer)
+        if tuple(explicit_ranks) != calculated:
+            raise MahjongSoulConversionError(
+                f"final_ranks {tuple(explicit_ranks)!r} disagree with scores and starting seat {calculated!r}"
+            )
     documents = [
         _document(builder, anonymous_id, final_scores) for builder in rounds
     ]
     for document in documents:
         parse_event_log(document)
     return documents
+
+
+def _ranks_from_scores(
+    scores: tuple[int, int, int, int], starting_dealer: int
+) -> tuple[int, int, int, int]:
+    priority = {(starting_dealer + offset) % 4: offset for offset in range(4)}
+    order = sorted(range(4), key=lambda seat: (-scores[seat], priority[seat]))
+    ranks = [0] * 4
+    for rank, seat in enumerate(order, start=1):
+        ranks[seat] = rank
+    return tuple(ranks)  # type: ignore[return-value]
 
 
 def create_mahjong_soul_bundle(

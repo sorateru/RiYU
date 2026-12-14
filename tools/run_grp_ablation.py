@@ -49,7 +49,7 @@ def main() -> None:
 
 
 def _summary_row(name: str, result: dict) -> dict:
-    test = result["test"]
+    test = result["test"] or result["validation"]
     training = result["training"]
     return {
         "model": name,

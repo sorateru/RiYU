@@ -44,7 +44,9 @@ class TrainingConfig:
     early_stopping_patience: int = 8
     early_stopping_min_delta: float = 1e-4
     seed: int = 42
+    max_train_matches: int | None = None
     max_matches_per_split: int | None = None
+    loader_mode: str = "auto"
     device: str = "auto"
     num_workers: int = 0
     checkpoint_every: int = 1
@@ -53,7 +55,11 @@ class TrainingConfig:
 @dataclass
 class EvaluationConfig:
     rewards: list[float] = field(default_factory=lambda: [90.0, 45.0, 0.0, -135.0])
+    reward_systems: dict[str, list[float]] = field(default_factory=dict)
     calibration_bins: int = 10
+    bootstrap_replicates: int = 500
+    bootstrap_confidence: float = 0.95
+    bootstrap_seed: int = 20261211
     point_difference_bins: list[int] = field(
         default_factory=lambda: [-30_000, -10_000, -3_000, 3_000, 10_000, 30_000]
     )
@@ -62,6 +68,7 @@ class EvaluationConfig:
 @dataclass
 class ExperimentConfig:
     experiment_id: str = "grp"
+    purpose: str = "GRP experiment"
     dataset: str = "artifacts/grp/dataset.parquet"
     output_root: str = "artifacts/grp/experiments"
     features: FeatureConfig = field(default_factory=FeatureConfig)
@@ -97,12 +104,24 @@ class ExperimentConfig:
             raise ValueError("num_workers must be non-negative and checkpoint_every positive")
         if self.training.max_matches_per_split is not None and self.training.max_matches_per_split <= 0:
             raise ValueError("max_matches_per_split must be positive or null")
+        if self.training.max_train_matches is not None and self.training.max_train_matches <= 0:
+            raise ValueError("max_train_matches must be positive or null")
+        if self.training.max_train_matches is not None and self.training.max_matches_per_split is not None:
+            raise ValueError("use max_train_matches or legacy max_matches_per_split, not both")
+        if self.training.loader_mode not in {"auto", "in_memory", "row_group"}:
+            raise ValueError("loader_mode must be auto, in_memory, or row_group")
         if self.training.device not in {"auto", "cpu", "mps"}:
             raise ValueError("training.device must be auto, cpu, or mps")
         if len(self.evaluation.rewards) != 4:
             raise ValueError("evaluation.rewards must contain four rank rewards")
+        if any(len(rewards) != 4 for rewards in self.evaluation.reward_systems.values()):
+            raise ValueError("every evaluation.reward_systems value must contain four rewards")
         if self.evaluation.calibration_bins <= 1:
             raise ValueError("evaluation.calibration_bins must be greater than one")
+        if self.evaluation.bootstrap_replicates < 0:
+            raise ValueError("bootstrap_replicates must not be negative")
+        if not 0 < self.evaluation.bootstrap_confidence < 1:
+            raise ValueError("bootstrap_confidence must be in (0, 1)")
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -121,6 +140,7 @@ def load_experiment_config(
         _apply_override(raw, override)
     config = ExperimentConfig(
         experiment_id=str(raw.get("experiment_id", "grp")),
+        purpose=str(raw.get("purpose", "GRP experiment")),
         dataset=str(raw.get("dataset", "artifacts/grp/dataset.parquet")),
         output_root=str(raw.get("output_root", "artifacts/grp/experiments")),
         features=FeatureConfig(**raw.get("features", {})),

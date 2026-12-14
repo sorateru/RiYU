@@ -11,7 +11,17 @@
       "minItems": 2,
       "items": {"$ref": "#/$defs/record"}
     },
-    "final_scores": {"$ref": "#/$defs/scores"}
+    "final_scores": {"$ref": "#/$defs/scores"},
+    "final_ranks": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "integer", "minimum": 1, "maximum": 4},
+        {"type": "integer", "minimum": 1, "maximum": 4},
+        {"type": "integer", "minimum": 1, "maximum": 4},
+        {"type": "integer", "minimum": 1, "maximum": 4}
+      ],
+      "items": false
+    }
   },
   "additionalProperties": true,
   "$defs": {

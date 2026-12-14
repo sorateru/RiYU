@@ -1,0 +1,53 @@
+{
+  "experiment_id": "grp-phase2-scaling",
+  "purpose": "Experiment 1: training data scaling",
+  "dataset": "artifacts/grp/phase2-dataset.parquet",
+  "output_root": "artifacts/grp/phase2-experiments",
+  "features": {
+    "round_number": true,
+    "honba": true,
+    "dealer": true,
+    "riichi_sticks": true,
+    "scores": true,
+    "score_differences": true,
+    "current_rank": false
+  },
+  "normalization": {
+    "method": "fixed_divisor",
+    "fixed_value": 100000.0
+  },
+  "model": {
+    "hidden_dims": [64, 64],
+    "activation": "relu",
+    "dropout": 0.0,
+    "output_structure": "self_rank"
+  },
+  "training": {
+    "loss": "cross_entropy",
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "epochs": 100,
+    "early_stopping": true,
+    "early_stopping_patience": 12,
+    "early_stopping_min_delta": 0.00001,
+    "seed": 42,
+    "max_train_matches": null,
+    "max_matches_per_split": null,
+    "loader_mode": "row_group",
+    "device": "cpu",
+    "num_workers": 0,
+    "checkpoint_every": 1
+  },
+  "evaluation": {
+    "rewards": [90.0, 45.0, 0.0, -135.0],
+    "reward_systems": {
+      "symmetric": [45.0, 15.0, -15.0, -45.0],
+      "top_heavy": [90.0, 30.0, 0.0, -120.0]
+    },
+    "calibration_bins": 10,
+    "bootstrap_replicates": 500,
+    "bootstrap_confidence": 0.95,
+    "bootstrap_seed": 20261211,
+    "point_difference_bins": [-30000, -10000, -3000, 3000, 10000, 30000]
+  }
+}

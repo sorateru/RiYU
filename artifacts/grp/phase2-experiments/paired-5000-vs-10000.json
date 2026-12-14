@@ -1,0 +1,17 @@
+{
+  "a": "artifacts/grp/phase2-experiments/grp-phase2-scaling-5000/validation-predictions.npz",
+  "b": "artifacts/grp/phase2-experiments/grp-phase2-scaling-10000/validation-predictions.npz",
+  "brier_a_minus_b": {
+    "lower": 0.0003661673033206516,
+    "mean": 0.0006680032558657052,
+    "upper": 0.0009568221053601267
+  },
+  "cross_entropy_a_minus_b": {
+    "lower": 0.0009070001282749649,
+    "mean": 0.0014732402488723208,
+    "upper": 0.0020109480773115823
+  },
+  "matches": 10000,
+  "replicates": 2000,
+  "unit": "match"
+}
